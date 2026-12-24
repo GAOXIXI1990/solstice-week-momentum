@@ -18,8 +18,6 @@ Every race order is tagged mf1.<commit8>.<n> with n persisted in a
 state file so a restart never reuses an idempotency key.
 """
 
-import csv
-import io
 import json
 import os
 import subprocess
@@ -105,31 +103,58 @@ def market_open(now):
     return 14 * 60 + 30 <= minutes < close
 
 
-def intraday_momentum(symbol):
-    """Close-versus-open from Stooq's free daily quote, or None.
+QUOTE_HOSTS = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
 
-    predicted.gg serves no quotes of its own, so the tape check comes
-    from outside. A failed fetch means 'no signal', never 'buy anyway'.
+
+def _yahoo_momentum(host, symbol):
+    """One Yahoo chart fetch: regular-session change as a fraction.
+
+    The chart endpoint needs no key and answers with the day's
+    regularMarketChangePercent in meta, plus open/close arrays we
+    can cross-check. Anything malformed raises, and the caller
+    treats that host as dead for this tick.
     """
     url = (
-        "https://stooq.com/q/l/?s="
-        + symbol.lower()
-        + ".us&f=sd2t2ohlcv&h&e=csv"
+        f"https://{host}/v8/finance/chart/{symbol}"
+        "?interval=1d&range=5d"
     )
-    try:
-        out = subprocess.run(
-            ["curl", "-s", "-A", "Mozilla/5.0", url],
-            capture_output=True, text=True, timeout=30,
-        )
-        rows = list(csv.DictReader(io.StringIO(out.stdout)))
-        row = rows[0]
-        open_px = float(row["Open"])
-        close_px = float(row["Close"])
-        if open_px <= 0:
-            return None
-        return close_px / open_px - 1.0
-    except Exception:
+    out = subprocess.run(
+        ["curl", "-s", "-A", "Mozilla/5.0", url],
+        capture_output=True, text=True, timeout=30,
+    )
+    doc = json.loads(out.stdout)
+    result = doc["chart"]["result"][0]
+    meta = result["meta"]
+    change = meta.get("regularMarketChangePercent")
+    if change is not None:
+        return float(change) / 100.0
+    quote = result["indicators"]["quote"][0]
+    opens = [v for v in quote["open"] if v]
+    closes = [v for v in quote["close"] if v]
+    if not opens or not closes or opens[-1] <= 0:
         return None
+    return closes[-1] / opens[-1] - 1.0
+
+
+def intraday_momentum(symbol):
+    """Today's regular-session move from Yahoo's free chart feed.
+
+    predicted.gg serves no quotes of its own, so the tape check
+    comes from outside. The first quote source tried (Stooq's CSV
+    endpoint) started answering 404 for every symbol, which left
+    the bot alive but permanently signal-less, so the feed moved
+    to Yahoo with its second host as a same-tick fallback. A
+    failed fetch on both hosts means 'no signal', never
+    'buy anyway'.
+    """
+    for host in QUOTE_HOSTS:
+        try:
+            momentum = _yahoo_momentum(host, symbol)
+        except Exception:
+            continue
+        if momentum is not None:
+            return momentum
+    return None
 
 
 def place(state, symbol, side, notional):

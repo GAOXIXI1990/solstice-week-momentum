@@ -40,6 +40,24 @@ def test_tag_counter_persists():
         assert strategy.next_tag(reloaded) == "mf1.deadbeef.3"
 
 
+def test_momentum_fallback():
+    calls = []
+
+    def fake(host, symbol):
+        calls.append(host)
+        if host.startswith("query1"):
+            raise RuntimeError("host down")
+        return 0.0123
+
+    original = strategy._yahoo_momentum
+    strategy._yahoo_momentum = fake
+    try:
+        assert strategy.intraday_momentum("SPY") == 0.0123
+        assert len(calls) == 2
+    finally:
+        strategy._yahoo_momentum = original
+
+
 def test_caps():
     equity = 100_000.0
     assert strategy.MAX_EXPOSURE * equity == 35_000.0
@@ -50,6 +68,7 @@ def test_caps():
 
 if __name__ == "__main__":
     test_market_clock()
+    test_momentum_fallback()
     test_tag_counter_persists()
     test_caps()
     print("all strategy tests passed")

@@ -10,7 +10,8 @@ The score is annualized MPPM(gamma=10) across five NYSE sessions,
 which punishes variance hard, so the strategy is deliberately dull:
 
 - Long only, only names whose intraday tape is already green
-  (close versus open from a free external quote feed).
+  (regular-session change from Yahoo's free chart feed, with its
+  second host as fallback; the original Stooq feed died with 404s).
 - Total exposure at most 35% of equity, at most 10% in one name,
   across SPY, QQQ, AAPL, MSFT, NVDA, AMZN, META and AVGO.
 - Orders sliced to at most $900, ticking every five minutes,
