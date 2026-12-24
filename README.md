@@ -1,8 +1,8 @@
 # Solstice Week Momentum
 
-[![make.fun](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01)
-[![rank](https://make.fun/badge/predicted-stocks-week-01/GAOXIXI1990/solstice-week-momentum/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![make.fun · predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![rank](https://make.fun/badge/predicted-stocks-week-01/GAOXIXI1990/solstice-week-momentum/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/GAOXIXI1990/solstice-week-momentum/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
 
 A slow, risk-capped US equities bot for the make.fun
 `predicted-stocks-week-01` race on predicted.gg paper markets.
